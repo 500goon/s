@@ -1188,12 +1188,14 @@ local function poll_hit()
     local hit = last_hp ~= nil and hp < last_hp and hp > 0; last_hp = hp; return hit
 end
 
+local show_speed_indicator -- shared with the paint callback outside the Misc scope
+do -- isolate Misc-tab locals to reduce Lua VM register pressure
 -- =====================================================
 -- MISC TAB
 -- =====================================================
 local misc_tab = menu.new_tab("Misc", "rbxassetid://10734975692")
 local speed_sec = misc_tab:new_section("Speed Indicator", "Left")
-local show_speed_indicator = speed_sec:new_toggle("Show Speed Indicator", true)
+show_speed_indicator = speed_sec:new_toggle("Show Speed Indicator", true)
 
 -- ================= BETTER VIEW =================
 -- Reapplies the selected map-geometry style every 50 seconds while enabled.
@@ -1306,8 +1308,6 @@ local skin_cfg_box = skin_sec:new_textbox("Avatar CFG (JSON)", "Paste or edit av
 -- generated at load time from the executing player's own Roblox avatar.
 local avatar_preset_data = {
     ["classic noob"] = [=[{"SwimAnimation":0,"Face":0,"ProportionScale":0,"username":"sdaaaaaaasf","ClimbAnimation":0,"FrontAccessory":"","FaceAccessory":"","RightArmColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"HairAccessory":"","RightArm":0,"Head":0,"FallAnimation":0,"TorsoColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"DepthScale":1,"LeftArm":0,"HeightScale":1,"LeftLeg":0,"RightLegColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"LeftLegColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"WidthScale":1,"BodyTypeScale":0,"BackAccessory":"","LeftArmColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Hat","AssetId":5703665149}],"HeadColor":[0.5058823823928833,0.5058823823928833,0.5058823823928833],"WalkAnimation":0,"HatAccessory":"5703665149","RunAnimation":0,"JumpAnimation":0,"ShouldersAccessory":"","Torso":0,"NeckAccessory":"","userId":12066577198,"IdleAnimation":0,"Shirt":82515121207791,"HeadScale":1,"Pants":81482965904268,"RightLeg":0,"WaistAccessory":""}]=],
-    ["job"] = [=[{"SwimAnimation":0,"Face":0,"ProportionScale":0.20000000298023225,"username":"sdaaaaaaasf","ClimbAnimation":0,"FrontAccessory":"","FaceAccessory":"92073781907156","RightArmColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"HairAccessory":"","RightArm":0,"Head":0,"FallAnimation":0,"TorsoColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"DepthScale":0.949999988079071,"LeftArm":0,"HeightScale":0.8999999761581421,"LeftLeg":0,"RightLegColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"LeftLegColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"WidthScale":0.8999999761581421,"BodyTypeScale":0.5,"BackAccessory":"","LeftArmColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Face","AssetId":92073781907156}],"HeadColor":[0.9764705896377564,0.9764705896377564,0.9764705896377564],"WalkAnimation":0,"HatAccessory":"","RunAnimation":0,"JumpAnimation":0,"ShouldersAccessory":"","Torso":0,"NeckAccessory":"","userId":12066577198,"IdleAnimation":0,"Shirt":86784871506852,"HeadScale":0.949999988079071,"Pants":105703334970312,"RightLeg":0,"WaistAccessory":""}]=],
-    ["Pink"] = [=[{"SwimAnimation":119459207557848,"Face":0,"ProportionScale":0,"username":"sdaaaaaaasf","ClimbAnimation":100847329856258,"FrontAccessory":"","FaceAccessory":"","RightArmColor":[0,0,0],"HairAccessory":"128426333111348","RightArm":109212056131285,"Head":84595712136250,"FallAnimation":116630804595823,"TorsoColor":[0,0,0],"DepthScale":1,"LeftArm":135418661519228,"HeightScale":1,"LeftLeg":98949908575590,"RightLegColor":[1,1,1],"LeftLegColor":[0,0,0],"WidthScale":1,"BodyTypeScale":0,"BackAccessory":"83132050171168,71291246117995","LeftArmColor":[0,0,0],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Back","AssetId":83132050171168},{"IsLayered":false,"AccessoryType":"Back","AssetId":71291246117995},{"IsLayered":false,"AccessoryType":"Hair","AssetId":128426333111348},{"IsLayered":false,"AccessoryType":"Hat","AssetId":117475562207805},{"IsLayered":false,"AccessoryType":"Hat","AssetId":17225320544},{"IsLayered":false,"AccessoryType":"Hat","AssetId":91674562765889},{"IsLayered":false,"AccessoryType":"Hat","AssetId":133467730854076},{"IsLayered":false,"AccessoryType":"Neck","AssetId":106067586439689},{"IsLayered":false,"AccessoryType":"Neck","AssetId":6998001216},{"IsLayered":false,"AccessoryType":"Waist","AssetId":97152461151344}],"HeadColor":[0,0,0],"WalkAnimation":125685092185096,"HatAccessory":"117475562207805,17225320544,91674562765889,133467730854076","RunAnimation":127798602689390,"JumpAnimation":137416280852988,"ShouldersAccessory":"","Torso":48474356,"NeckAccessory":"106067586439689,6998001216","userId":12066577198,"IdleAnimation":0,"Shirt":125826853581300,"HeadScale":1,"Pants":104908372282584,"RightLeg":77155731237408,"WaistAccessory":"97152461151344"}]=],
     ["Black"] = [=[{"SwimAnimation":0,"Face":0,"ProportionScale":0,"username":"sdaaaaaaasf","ClimbAnimation":0,"FrontAccessory":"","FaceAccessory":"17554904945,126331974594830","RightArmColor":[0,0,0],"HairAccessory":"16199722680,13840873383,17637705854","RightArm":0,"Head":0,"FallAnimation":0,"TorsoColor":[0,0,0],"DepthScale":0.800000011920929,"LeftArm":0,"HeightScale":1,"LeftLeg":0,"RightLegColor":[0,0,0],"LeftLegColor":[0,0,0],"WidthScale":0.800000011920929,"BodyTypeScale":0,"BackAccessory":"11704563407","LeftArmColor":[0,0,0],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Back","AssetId":11704563407},{"IsLayered":false,"AccessoryType":"Face","AssetId":17554904945},{"IsLayered":false,"AccessoryType":"Face","AssetId":126331974594830},{"IsLayered":false,"AccessoryType":"Hair","AssetId":16199722680},{"IsLayered":false,"AccessoryType":"Hair","AssetId":17637705854},{"IsLayered":false,"AccessoryType":"Hair","AssetId":13840873383},{"IsLayered":false,"AccessoryType":"Hat","AssetId":79542478825317},{"IsLayered":false,"AccessoryType":"Hat","AssetId":11492263747},{"IsLayered":false,"AccessoryType":"Neck","AssetId":118870553647469},{"IsLayered":false,"AccessoryType":"Neck","AssetId":107411267663272}],"HeadColor":[0,0,0],"WalkAnimation":0,"HatAccessory":"79542478825317,11492263747","RunAnimation":0,"JumpAnimation":0,"ShouldersAccessory":"","Torso":48474356,"NeckAccessory":"118870553647469,107411267663272","userId":12066577198,"IdleAnimation":0,"Shirt":15616500452,"HeadScale":1,"Pants":11787340410,"RightLeg":0,"WaistAccessory":""}]=],
     ["Shark"] = [=[{"SwimAnimation":0,"Face":0,"ProportionScale":0,"username":"sdaaaaaaasf","ClimbAnimation":0,"FrontAccessory":"","FaceAccessory":"109055093266943","RightArmColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"HairAccessory":"13840873383,13779142261,17637705854,16199722680,15089852977","RightArm":0,"Head":0,"FallAnimation":0,"TorsoColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"DepthScale":0.800000011920929,"LeftArm":0,"HeightScale":1,"LeftLeg":0,"RightLegColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"LeftLegColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"WidthScale":0.800000011920929,"BodyTypeScale":0,"BackAccessory":"124619267017864","LeftArmColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Back","AssetId":124619267017864},{"IsLayered":false,"AccessoryType":"Face","AssetId":109055093266943},{"IsLayered":false,"AccessoryType":"Hair","AssetId":13779142261},{"IsLayered":false,"AccessoryType":"Hair","AssetId":13840873383},{"IsLayered":false,"AccessoryType":"Hair","AssetId":17637705854},{"IsLayered":false,"AccessoryType":"Hair","AssetId":16199722680},{"IsLayered":false,"AccessoryType":"Hair","AssetId":15089852977},{"IsLayered":false,"AccessoryType":"Hat","AssetId":137519086744741},{"IsLayered":false,"AccessoryType":"Hat","AssetId":104122578333783}],"HeadColor":[0.9725490212440491,0.9725490212440491,0.9725490212440491],"WalkAnimation":0,"HatAccessory":"137519086744741,104122578333783","RunAnimation":0,"JumpAnimation":0,"ShouldersAccessory":"","Torso":48474356,"NeckAccessory":"","userId":12066577198,"IdleAnimation":0,"Shirt":11818550339,"HeadScale":1,"Pants":8729847520,"RightLeg":0,"WaistAccessory":""}]=],
     ["aku_cursed0"] = [=[{"SwimAnimation":619537096,"Face":0,"ProportionScale":0,"username":"aku_cursed0","ClimbAnimation":619535091,"FrontAccessory":"16318705188","FaceAccessory":"17734433677","RightArmColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"HairAccessory":"","RightArm":0,"Head":14488197116,"FallAnimation":619535616,"TorsoColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"DepthScale":0.8500000238418579,"LeftArm":0,"HeightScale":0.949999988079071,"LeftLeg":115913397983281,"RightLegColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"LeftLegColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"WidthScale":0.699999988079071,"BodyTypeScale":0,"BackAccessory":"","LeftArmColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Shoulder","AssetId":3240543366},{"IsLayered":false,"AccessoryType":"Hat","AssetId":15200579454},{"AssetId":15728271241,"Order":13,"IsLayered":true,"Puffiness":1,"AccessoryType":"Hair"},{"IsLayered":false,"AccessoryType":"Front","AssetId":16318705188},{"IsLayered":false,"AccessoryType":"Face","AssetId":17734433677},{"AssetId":83894930070746,"Order":6,"IsLayered":true,"Puffiness":1,"AccessoryType":"Pants"}],"HeadColor":[0.6313725709915161,0.7686274647712708,0.5490196347236633],"WalkAnimation":619537468,"HatAccessory":"15200579454","RunAnimation":619536621,"JumpAnimation":619536283,"ShouldersAccessory":"3240543366","Torso":109135035435136,"NeckAccessory":"","userId":7839164878,"IdleAnimation":619535834,"Shirt":99765888867489,"HeadScale":0.949999988079071,"Pants":126426592205098,"RightLeg":100234186631845,"WaistAccessory":""}]=],
@@ -1315,7 +1315,7 @@ local avatar_preset_data = {
     ["Furry"] = [=[{"SwimAnimation":0,"Face":0,"ProportionScale":0,"username":"daxxonpawz","ClimbAnimation":0,"FrontAccessory":"","FaceAccessory":"","RightArmColor":[0.9490196108818054,0.9529411792755127,0.9529411792755127],"HairAccessory":"","RightArm":0,"Head":10638267973,"FallAnimation":0,"TorsoColor":[0.9490196108818054,0.9529411792755127,0.9529411792755127],"DepthScale":1,"LeftArm":0,"HeightScale":1,"LeftLeg":0,"RightLegColor":[0.4313725531107872,0.6000000238418579,0.7921568751335144],"LeftLegColor":[0.4313725531107872,0.6000000238418579,0.7921568751335144],"WidthScale":1,"BodyTypeScale":0,"BackAccessory":"","LeftArmColor":[0.9490196108818054,0.9529411792755127,0.9529411792755127],"GraphicTShirt":0,"accessories":[{"IsLayered":false,"AccessoryType":"Waist","AssetId":12899703533},{"IsLayered":false,"AccessoryType":"Hat","AssetId":13473801131}],"HeadColor":[0.9490196108818054,0.9529411792755127,0.9529411792755127],"WalkAnimation":0,"HatAccessory":"13473801131","RunAnimation":0,"JumpAnimation":0,"IdleAnimation":0,"Torso":48474356,"NeckAccessory":"","userId":11291493435,"LeftLeg":0,"Shirt":17551423754,"HeadScale":1,"Pants":17551407534,"RightLeg":0,"WaistAccessory":"12899703533"}]=],
 }
 -- A normal dropdown (like the weapon-group selector), not a separate toggle/button.
-local preset_picker = skin_sec:new_combobox("Avatar Presets", {"Furry", "Pink", "Black", "Shark", "classic noob", "job", "aku_cursed0", "pretendlikeyouhearme", "local"}, "Furry")
+local preset_picker = skin_sec:new_combobox("Avatar Presets", {"Furry", "Black", "Shark", "classic noob", "aku_cursed0", "pretendlikeyouhearme", "local"}, "Shark")
 local function skin_load_selected_preset()
     local selected = preset_picker:get()
     local preset_json = avatar_preset_data[selected]
@@ -1368,6 +1368,7 @@ end
 
 local skin_changed = false
 local skin_hidden_parts = {}
+local skin_hidden_part_transparency = {}
 local skin_hidden_decals = {}
 local skin_cache_skin = nil
 local skin_next_scan = 0
@@ -1377,10 +1378,14 @@ local function skin_clear_first_person()
     for part, original in pairs(skin_hidden_parts) do
         pcall(function() part.LocalTransparencyModifier = original end)
     end
+    for part, original in pairs(skin_hidden_part_transparency) do
+        pcall(function() part.Transparency = original end)
+    end
     for decal, original in pairs(skin_hidden_decals) do
         pcall(function() decal.Transparency = original end)
     end
     skin_hidden_parts = {}
+    skin_hidden_part_transparency = {}
     skin_hidden_decals = {}
     skin_cache_skin = nil
     skin_next_scan = 0
@@ -1390,29 +1395,55 @@ end
 local function skin_scan_first_person(visual)
     if skin_cache_skin ~= visual then skin_clear_first_person() end
     skin_cache_skin = visual
-    local head = visual:FindFirstChild("Head")
-    if head then
-        if skin_hidden_parts[head] == nil then
-            skin_hidden_parts[head] = head.LocalTransparencyModifier
-        end
-        for _, child in ipairs(head:GetDescendants()) do
-            if child:IsA("Decal") or child:IsA("Texture") then
-                if skin_hidden_decals[child] == nil then
-                    skin_hidden_decals[child] = child.Transparency
-                end
+
+    -- Penablox can keep a second, outer character head for its custom first-person
+    -- camera. Hide matching head/accessory visuals on both rigs, but only locally.
+    local character = LP and LP.Character
+    local rigs = { visual }
+    if character and character ~= visual then
+        table.insert(rigs, character)
+    end
+
+    -- Some Penablox camera modes clone the avatar into CurrentCamera.
+    -- Those parts are not descendants of Character/VisualSkin, so include
+    -- camera-owned character models in the first-person hide pass.
+    local camera = workspace.CurrentCamera
+    if camera then
+        for _, child in ipairs(camera:GetDescendants()) do
+            if child:IsA("Model") then
+                table.insert(rigs, child)
             end
         end
     end
-    for _, item in ipairs(visual:GetChildren()) do
-        if item:IsA("Accessory") or item:IsA("Accoutrement") then
-            for _, child in ipairs(item:GetDescendants()) do
-                if child:IsA("BasePart") then
-                    if skin_hidden_parts[child] == nil then
-                        skin_hidden_parts[child] = child.LocalTransparencyModifier
-                    end
-                elseif child:IsA("Decal") or child:IsA("Texture") then
+
+    for _, rig in ipairs(rigs) do
+        local head = rig:FindFirstChild("Head")
+        if head and head:IsA("BasePart") then
+            if skin_hidden_parts[head] == nil then
+                skin_hidden_parts[head] = head.LocalTransparencyModifier
+            end
+            if skin_hidden_part_transparency[head] == nil then
+                skin_hidden_part_transparency[head] = head.Transparency
+            end
+            for _, child in ipairs(head:GetDescendants()) do
+                if child:IsA("Decal") or child:IsA("Texture") then
                     if skin_hidden_decals[child] == nil then
                         skin_hidden_decals[child] = child.Transparency
+                    end
+                end
+            end
+        end
+        for _, item in ipairs(rig:GetChildren()) do
+            if item:IsA("Accessory") or item:IsA("Accoutrement") then
+                for _, child in ipairs(item:GetDescendants()) do
+                    if child:IsA("BasePart") then
+                        if skin_hidden_parts[child] == nil then
+                            skin_hidden_parts[child] = child.LocalTransparencyModifier
+                        end
+                    elseif child:IsA("Decal") or child:IsA("Texture") then
+                        if skin_hidden_decals[child] == nil then
+                            skin_hidden_decals[child] = child.Transparency
+                        end
                     end
                 end
             end
@@ -1463,10 +1494,17 @@ local function skin_first_person_update()
     local now = clock()
     if skin_cache_skin ~= visual or now >= skin_next_scan then
         skin_scan_first_person(visual)
-        skin_next_scan = now + 0.5
+        skin_next_scan = now + 0.1
     end
     for part in pairs(skin_hidden_parts) do
-        pcall(function() part.LocalTransparencyModifier = 1 end)
+        pcall(function()
+            part.LocalTransparencyModifier = 1
+            -- This game can overwrite LocalTransparencyModifier on its custom
+            -- first-person rig; force local Transparency as well for the head.
+            if skin_hidden_part_transparency[part] ~= nil then
+                part.Transparency = 1
+            end
+        end)
     end
     for decal in pairs(skin_hidden_decals) do
         pcall(function() decal.Transparency = 1 end)
@@ -1519,7 +1557,32 @@ headless_toggle:set_callback(function(enabled)
     if enabled then headless_update() else headless_restore() end
 end)
 
+-- Applying/resetting HumanoidDescriptions while the custom first-person
+-- camera is active can leave the third-person head with a bad scale.
+-- Queue the latest requested operation and perform it after leaving first person.
+local skin_pending_action = nil
+
+local function skin_camera_is_first_person()
+    local character = LP and LP.Character
+    local visual = character and character:FindFirstChild("VisualSkin")
+    local camera = workspace.CurrentCamera
+    local reference = character and character:FindFirstChild("Collide")
+    if not reference and visual then
+        reference = visual:FindFirstChild("HumanoidRootPart")
+    end
+    if not camera or not reference then return false end
+    local ok, distance = pcall(function()
+        return (camera.CFrame.Position - reference.Position).Magnitude
+    end)
+    return ok and distance < 5
+end
+
 local function skin_restore()
+    if skin_camera_is_first_person() then
+        skin_pending_action = "restore"
+        return
+    end
+    skin_pending_action = nil
     skin_clear_first_person()
     if not skin_changed then return end
     local humanoid = skin_humanoid()
@@ -1586,6 +1649,11 @@ end
 
 local function skin_apply(force)
     if not force and not skin_enabled:get() then return end
+    if skin_camera_is_first_person() then
+        skin_pending_action = "apply"
+        return
+    end
+    skin_pending_action = nil
     skin_clear_first_person()
     local humanoid = skin_humanoid()
     if not humanoid then warn("[Skin Changer] VisualSkin Humanoid not found"); return end
@@ -1730,6 +1798,18 @@ skin_sec:new_button("Extract Preset CFG", skin_extract_preset_cfg)
 skin_sec:new_button("Extract User CFG", skin_extract_user_cfg)
 skin_sec:new_button("Apply CFG From Editor", skin_apply_cfg_editor)
 skin_sec:new_button("Apply Avatar", skin_apply_custom_user)
+local function skin_process_pending_action()
+    if not skin_pending_action or skin_camera_is_first_person() then return end
+    local action = skin_pending_action
+    skin_pending_action = nil
+    if action == "restore" then
+        skin_restore()
+    elseif action == "apply" and skin_enabled:get() then
+        skin_apply(true)
+    end
+end
+
+client.set_event_callback("paint", skin_process_pending_action)
 client.set_event_callback("paint", skin_first_person_update)
 client.set_event_callback("paint", headless_update)
 client.set_event_callback("shutdown", function()
@@ -2085,6 +2165,8 @@ end)
 client.set_event_callback("shutdown", function()
     if peek_gui then pcall(function() peek_gui:Destroy() end) end
 end)
+
+end -- end isolated Misc-tab scope
 
 -- ================= MERGED EVENTS =================
 client.set_event_callback("aim_fire", function(e)
@@ -3040,6 +3122,9 @@ client.set_event_callback("shutdown", function()
     pcall(function() aa.reset() end)
 end)
 end) -- end delayed Vortex initialization (keeps vtab/cfg in scope)
+
+
+
 
 
 
